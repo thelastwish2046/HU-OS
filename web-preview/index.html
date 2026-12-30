@@ -1,0 +1,578 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>HU OS — Interactive Automotive Preview</title>
+  <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <!-- Subtle outer preview toolbar -->
+  <header class="preview-toolbar" id="previewToolbar">
+    <div class="toolbar-left">
+      <span class="toolbar-badge">LIVE PREVIEW</span>
+      <span class="toolbar-title">HU OS</span>
+      <span class="toolbar-meta">Minimal Clock · Next Athan (الوقف السني) · AA &amp; CarPlay</span>
+    </div>
+    <div class="toolbar-controls">
+      <div class="segmented" role="group" aria-label="Display Aspect Ratio">
+        <button class="seg-btn active" data-aspect="standard">16:9 Car</button>
+        <button class="seg-btn" data-aspect="ultrawide">Ultrawide</button>
+        <button class="seg-btn" data-aspect="fullscreen">Fullscreen</button>
+      </div>
+      <button class="tool-btn" id="simUsbBtn" title="Simulate plugging in an Android phone or iPhone via USB">
+        <span class="usb-led" id="simUsbLed"></span>
+        Simulate USB Plug-In
+      </button>
+      <button class="tool-btn" id="openSpecsBtn">Lite Architecture</button>
+    </div>
+  </header>
+
+  <!-- Automotive Headunit Display Bezel -->
+  <main class="stage" id="stage">
+    <section class="headunit-bezel aspect-standard" id="headunitBezel">
+      <div class="headunit-screen" id="headunitScreen">
+
+        <!-- ======================================================= -->
+        <!-- SCREEN 1: MINIMAL CLOCK + NEXT ATHAN + AA & CARPLAY     -->
+        <!-- ======================================================= -->
+        <div class="dashboard" id="dashboardView">
+          <!-- Ultra-Clean Top Strip: status dot only (floating right rail holds Settings, Wi-Fi, BT, IraqTV) -->
+          <div class="top-strip">
+            <div class="brand-cluster">
+              <span class="status-dot" id="statusDot"></span>
+            </div>
+          </div>
+
+          <!-- Center Hero: Main Clock + Next Athan Clock side by side -->
+          <div class="clock-hero">
+            <div class="hero-clocks-row">
+              <!-- Main Digital Clock -->
+              <div class="main-clock-block">
+                <button class="clock-readout" id="clockTapArea" title="Tap to toggle 12h / 24h format">
+                  <span class="clock-digits" id="clockHours">15</span>
+                  <span class="clock-colon" id="clockColon">:</span>
+                  <span class="clock-digits" id="clockMinutes">37</span>
+                  <span class="clock-ampm" id="clockAmPm"></span>
+                </button>
+                <div class="clock-date" id="clockDate">Wednesday, December 30</div>
+              </div>
+
+              <div class="hero-divider"></div>
+
+              <!-- Next Athan Clock Card (الوقف السني العراقي) -->
+              <button class="athan-card" id="btnAthanCard" title="Tap to view all 5 Iraqi Sunni Endowment prayer times or change city">
+                <div class="athan-kicker-row">
+                  <svg viewBox="0 0 24 24" width="14" height="14" fill="currentColor" class="athan-crescent">
+                    <path d="M12 3a9 9 0 1 0 9 9c0-.46-.04-.92-.1-1.36a7 7 0 0 1-7.54-7.54C12.92 3.04 12.46 3 12 3Z"/>
+                  </svg>
+                  <span class="athan-kicker">NEXT ATHAN · الوقف السني</span>
+                </div>
+                <div class="athan-prayer-name" id="athanPrayerName">المغرب · Maghrib</div>
+                <div class="athan-time-row">
+                  <span class="athan-prayer-time" id="athanPrayerTime">17:08</span>
+                  <span class="athan-countdown" id="athanCountdown">in 1h 31m</span>
+                </div>
+                <div class="athan-city-meta" id="athanCityMeta">Baghdad · بغداد</div>
+              </button>
+            </div>
+
+            <!-- Live Connection Pill -->
+            <div class="status-pill" id="statusPill">
+              <span class="spinner hidden" id="statusSpinner"></span>
+              <span class="status-pill-text" id="statusText">Ready · Tap (!) on either card for setup steps</span>
+              <button class="status-action hidden" id="statusCancel">CANCEL</button>
+              <button class="status-action hidden" id="statusDisconnect">DISCONNECT</button>
+            </div>
+          </div>
+
+          <!-- Bottom Dual Connection Dock: Android Auto & Apple CarPlay ONLY -->
+          <div class="connection-dock">
+            <div class="connect-card card-aa" id="btnAndroidAuto" role="button" tabindex="0">
+              <div class="card-icon icon-aa">
+                <svg viewBox="0 0 24 24" width="26" height="26" fill="currentColor">
+                  <path d="M12 2.5 3.8 20.2c-.3.7.4 1.4 1.1 1l7.1-3.8 7.1 3.8c.7.4 1.4-.3 1.1-1L12 2.5Zm0 4.7 4.3 9.5L12 14.4l-4.3 2.3L12 7.2Z"/>
+                </svg>
+              </div>
+              <div class="card-copy">
+                <div class="card-title">Android Auto</div>
+                <div class="card-subtitle" id="aaSubtitle">USB · Native Wi-Fi</div>
+              </div>
+              <div class="card-badge badge-aa" id="aaBadge">CONNECT</div>
+              <button class="card-info-btn" id="btnAaInfo" title="How to link Android Auto" aria-label="How to link Android Auto">
+                <svg viewBox="0 0 24 24" width="18" height="18" fill="none">
+                  <circle cx="12" cy="12" r="9.2" stroke="currentColor" stroke-width="1.8"/>
+                  <rect x="11.1" y="7" width="1.8" height="6.2" rx="0.9" fill="currentColor"/>
+                  <circle cx="12" cy="16.2" r="1.15" fill="currentColor"/>
+                </svg>
+              </button>
+            </div>
+
+            <div class="connect-card card-cp" id="btnCarPlay" role="button" tabindex="0">
+              <div class="card-icon icon-cp">
+                <svg viewBox="0 0 24 24" width="26" height="26" fill="none">
+                  <rect x="2.5" y="4.5" width="19" height="15" rx="2.8" stroke="currentColor" stroke-width="1.9"/>
+                  <path d="M10 8.5 16.2 12 10 15.5V8.5Z" fill="currentColor"/>
+                </svg>
+              </div>
+              <div class="card-copy">
+                <div class="card-title">Apple CarPlay</div>
+                <div class="card-subtitle" id="cpSubtitle">USB · Wireless</div>
+              </div>
+              <div class="card-badge badge-cp" id="cpBadge">CONNECT</div>
+              <button class="card-info-btn" id="btnCpInfo" title="How to link Apple CarPlay" aria-label="How to link Apple CarPlay">
+                <svg viewBox="0 0 24 24" width="18" height="18" fill="none">
+                  <circle cx="12" cy="12" r="9.2" stroke="currentColor" stroke-width="1.8"/>
+                  <rect x="11.1" y="7" width="1.8" height="6.2" rx="0.9" fill="currentColor"/>
+                  <circle cx="12" cy="16.2" r="1.15" fill="currentColor"/>
+                </svg>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- ======================================================= -->
+        <!-- SCREEN 2: ANDROID AUTO HARDWARE PROJECTION PREVIEW      -->
+        <!-- ======================================================= -->
+        <div class="projection-view hidden" id="aaProjectionView">
+          <div class="aa-shell">
+            <div class="aa-main-grid">
+              <div class="aa-map-card">
+                <canvas class="map-canvas" id="aaMapCanvas"></canvas>
+                <div class="aa-nav-banner">
+                  <div class="nav-arrow">↱</div>
+                  <div class="nav-meta">
+                    <div class="nav-distance">450 m</div>
+                    <div class="nav-street">Lakeview Pkwy · Keep right</div>
+                  </div>
+                  <div class="nav-eta">
+                    <div class="eta-min">14 min</div>
+                    <div class="eta-sub">8.4 km · 60 FPS H.264</div>
+                  </div>
+                </div>
+                <div class="map-speed-pill">64 <span>km/h</span></div>
+              </div>
+
+              <div class="aa-side-stack">
+                <div class="aa-media-card">
+                  <div class="media-source">SPOTIFY · ANDROID AUTO</div>
+                  <div class="media-track" id="aaTrackTitle">Midnight Drive</div>
+                  <div class="media-artist" id="aaTrackArtist">Synthwave Horizon</div>
+                  <div class="media-progress"><div class="media-progress-fill" id="aaProgress"></div></div>
+                  <div class="media-controls">
+                    <button class="mc-btn" data-media="prev" aria-label="Previous">⏮</button>
+                    <button class="mc-btn mc-play" data-media="toggle" id="aaPlayBtn" aria-label="Play or Pause">⏸</button>
+                    <button class="mc-btn" data-media="next" aria-label="Next">⏭</button>
+                  </div>
+                </div>
+                <div class="aa-status-card">
+                  <div class="stream-badge"><span class="live-dot aa-dot"></span> Hardware MediaCodec · AAudio</div>
+                  <div class="stream-specs" id="aaStreamSpecs">1280×720 · 60 fps · H.264 · Low-Latency</div>
+                </div>
+              </div>
+            </div>
+
+            <div class="aa-taskbar">
+              <div class="aa-dock-left">
+                <button class="aa-dock-icon active" title="Navigation">🗺</button>
+                <button class="aa-dock-icon" title="Media">♫</button>
+                <button class="aa-dock-icon" title="Phone">📞</button>
+                <button class="aa-return-btn" id="aaReturnClockBtn">◷ Clock Screen</button>
+              </div>
+              <div class="aa-dock-right">
+                <span class="aa-clock" id="aaTaskbarClock">15:37</span>
+                <span class="aa-signal">5G · 94%</span>
+                <button class="aa-disconnect-btn" id="aaDisconnectBtn">Disconnect</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ======================================================= -->
+        <!-- SCREEN 3: APPLE CARPLAY HARDWARE PROJECTION PREVIEW     -->
+        <!-- ======================================================= -->
+        <div class="projection-view hidden" id="cpProjectionView">
+          <div class="cp-shell">
+            <aside class="cp-sidebar">
+              <div class="cp-top-meta">
+                <div class="cp-clock" id="cpSidebarClock">15:37</div>
+                <div class="cp-signal">5G ●●●●</div>
+              </div>
+              <div class="cp-recent-apps">
+                <button class="cp-app-icon cp-maps" title="Apple Maps">🗺</button>
+                <button class="cp-app-icon cp-music" title="Apple Music">♫</button>
+                <button class="cp-app-icon cp-phone" title="Phone">📞</button>
+              </div>
+              <button class="cp-home-btn" id="cpReturnClockBtn" title="Return to Headunit Lite Clock">
+                <span>◷</span>
+                <small>Clock</small>
+              </button>
+            </aside>
+
+            <div class="cp-dashboard">
+              <div class="cp-map-card">
+                <canvas class="map-canvas" id="cpMapCanvas"></canvas>
+                <div class="cp-eta-bar">
+                  <div>
+                    <div class="cp-eta-time">12 min</div>
+                    <div class="cp-eta-detail">7.1 km · Arrive 15:49</div>
+                  </div>
+                  <button class="cp-end-btn" id="cpDisconnectBtn">Disconnect</button>
+                </div>
+              </div>
+
+              <div class="cp-right-col">
+                <div class="cp-turn-card">
+                  <div class="cp-turn-icon">↑</div>
+                  <div>
+                    <div class="cp-turn-dist">800 m</div>
+                    <div class="cp-turn-road">Coastal Highway West</div>
+                  </div>
+                </div>
+
+                <div class="cp-music-card">
+                  <div class="cp-music-top">
+                    <div class="cp-album-art">♪</div>
+                    <div>
+                      <div class="cp-track" id="cpTrackTitle">Nightfall Cruiser</div>
+                      <div class="cp-artist" id="cpTrackArtist">Pacific Coast FM</div>
+                    </div>
+                  </div>
+                  <div class="media-progress cp-prog"><div class="media-progress-fill cp-fill" id="cpProgress"></div></div>
+                  <div class="media-controls">
+                    <button class="mc-btn" data-media="prev" aria-label="Previous">⏮</button>
+                    <button class="mc-btn mc-play cp-play" data-media="toggle" id="cpPlayBtn" aria-label="Play or Pause">⏸</button>
+                    <button class="mc-btn" data-media="next" aria-label="Next">⏭</button>
+                  </div>
+                </div>
+
+                <div class="cp-stream-pill">
+                  <span class="live-dot cp-dot"></span>
+                  <span id="cpStreamSpecs">Native AirPlay CarPlay · 60 FPS H.264</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Floating Right Control Rail: Settings, Wi-Fi, Bluetooth, IraqTV -->
+        <aside class="right-rail" aria-label="Quick System Controls">
+          <button class="rail-btn" id="btnSettings" title="Settings" aria-label="Settings">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor">
+              <path d="M12 15.5A3.5 3.5 0 0 1 8.5 12 3.5 3.5 0 0 1 12 8.5a3.5 3.5 0 0 1 3.5 3.5 3.5 3.5 0 0 1-3.5 3.5m7.43-2.53c.04-.32.07-.64.07-.97s-.03-.66-.07-1l2.11-1.63c.19-.15.24-.42.12-.64l-2-3.46c-.12-.22-.39-.3-.61-.22l-2.49 1c-.52-.4-1.06-.73-1.69-.98l-.37-2.65A.506.506 0 0 0 14 2h-4c-.25 0-.46.18-.5.42l-.37 2.65c-.63.25-1.17.59-1.69.98l-2.49-1c-.22-.09-.49 0-.61.22l-2 3.46c-.13.22-.07.49.12.64L4.57 11c-.04.34-.07.67-.07 1s.03.65.07.97l-2.11 1.66c-.19.15-.25.42-.12.64l2 3.46c.12.22.39.3.61.22l2.49-1.01c.52.4 1.06.74 1.69.99l.37 2.65c.04.24.25.42.5.42h4c.25 0 .46-.18.5-.42l.37-2.65c.63-.26 1.17-.59 1.69-.99l2.49 1.01c.22.08.49 0 .61-.22l2-3.46c.12-.22.07-.49-.12-.64l-2.11-1.66Z"/>
+            </svg>
+          </button>
+          <button class="rail-btn rail-wifi" id="btnRailWifi" title="Wi-Fi Networks" aria-label="Wi-Fi Networks">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor">
+              <path d="M12 18.2a1.8 1.8 0 1 0 0 3.6 1.8 1.8 0 0 0 0-3.6Zm0-5c-2.2 0-4.2.9-5.6 2.3l1.5 1.5c1.1-1.1 2.5-1.7 4.1-1.7s3 .6 4.1 1.7l1.5-1.5c-1.4-1.4-3.4-2.3-5.6-2.3Zm0-4.8c-3.5 0-6.7 1.4-9 3.7l1.5 1.5c1.9-1.9 4.6-3.1 7.5-3.1s5.6 1.2 7.5 3.1l1.5-1.5c-2.3-2.3-5.5-3.7-9-3.7Zm0-4.8C7.2 3.6 2.8 5.6-.4 8.7l1.5 1.5C3.9 7.4 7.8 5.7 12 5.7s8.1 1.7 10.9 4.5l1.5-1.5C21.2 5.6 16.8 3.6 12 3.6Z"/>
+            </svg>
+          </button>
+          <button class="rail-btn rail-bt" id="btnRailBt" title="Bluetooth Devices" aria-label="Bluetooth Devices">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor">
+              <path d="M17.71 7.71 12 2h-1v7.59L6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 11 14.41V22h1l5.71-5.71-4.3-4.29 4.3-4.29ZM13 5.83l1.88 1.88L13 9.59V5.83Zm1.88 10.46L13 18.17v-3.76l1.88 1.88Z"/>
+            </svg>
+          </button>
+          <button class="rail-btn rail-tv" id="btnRailTv" title="IraqTV (SD / HD)" aria-label="IraqTV">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none">
+              <rect x="2.5" y="6.5" width="19" height="12" rx="2" stroke="currentColor" stroke-width="1.9"/>
+              <path d="M10.2 9.8 15.4 12.5 10.2 15.2V9.8Z" fill="currentColor"/>
+              <rect x="8.5" y="20.2" width="7" height="1.5" rx="0.75" fill="currentColor"/>
+            </svg>
+          </button>
+        </aside>
+
+        <!-- ======================================================= -->
+        <!-- SCREEN 4: IRAQTV INTERACTIVE PLAYER PREVIEW (SD / HD)   -->
+        <!-- ======================================================= -->
+        <div class="projection-view hidden" id="tvPlayerView">
+          <div class="tv-player-shell">
+            <div class="tv-stage">
+              <div class="tv-live-badge"><span class="live-dot tv-red-dot"></span> LIVE · <span id="tvActiveChannel">Al-Iraqiya HD</span></div>
+              <div class="tv-quality-pill" id="tvLiveQualityBadge">SD · 480p · ~500 MB/hr</div>
+              <div class="tv-broadcast-card">
+                <div class="tv-logo-ring" id="tvChannelLogo">العراقية</div>
+                <div class="tv-program-title" id="tvProgramTitle">Baghdad Evening News &amp; Sports</div>
+                <div class="tv-program-meta" id="tvProgramMeta">Streaming via IraqTV · Parked Mode</div>
+              </div>
+              <div class="tv-channel-strip" id="tvChannelStrip"></div>
+            </div>
+            <div class="tv-bottom-bar">
+              <div class="tv-bar-left">
+                <button class="aa-return-btn" id="tvReturnClockBtn">◷ Clock Screen</button>
+                <div class="segmented" role="group" aria-label="Stream Quality">
+                  <button class="seg-btn active" id="tvSwitchSd">SD · 480p</button>
+                  <button class="seg-btn" id="tvSwitchHd">HD · 1080p</button>
+                </div>
+              </div>
+              <div class="tv-bar-right">
+                <span class="tv-data-est" id="tvDataEst">Est. Data: ~500 MB/hr</span>
+                <button class="aa-disconnect-btn" id="tvStopBtn">Stop TV</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ======================================================= -->
+        <!-- WI-FI NETWORKS FLOATING SHEET                           -->
+        <!-- ======================================================= -->
+        <div class="modal-backdrop hidden" id="wifiOverlay">
+          <div class="picker-sheet" role="dialog" aria-label="Wi-Fi Networks">
+            <div class="sheet-header">
+              <div>
+                <h2>Wi-Fi Networks</h2>
+                <p class="picker-sub" id="wifiSheetStatus">Connected · Android Floating Panel</p>
+              </div>
+              <button class="pill-btn" id="btnCloseWifi">DONE</button>
+            </div>
+            <div class="sheet-divider"></div>
+            <div class="picker-list" id="wifiNetworkList"></div>
+            <div class="guide-actions">
+              <button class="guide-btn guide-btn-cp" id="btnWifiToggle">Turn Wi-Fi Off</button>
+              <button class="guide-btn" id="btnWifiScan">Refresh Networks</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- ======================================================= -->
+        <!-- BLUETOOTH SCANNER & CONNECTOR SHEET                     -->
+        <!-- ======================================================= -->
+        <div class="modal-backdrop hidden" id="btOverlay">
+          <div class="picker-sheet" role="dialog" aria-label="Bluetooth Devices">
+            <div class="sheet-header">
+              <div>
+                <h2>Bluetooth</h2>
+                <p class="picker-sub" id="btSheetStatus">Paired &amp; nearby devices</p>
+              </div>
+              <button class="pill-btn" id="btnCloseBt">DONE</button>
+            </div>
+            <div class="sheet-divider"></div>
+            <div class="picker-list" id="btDeviceList"></div>
+            <div class="guide-actions">
+              <button class="guide-btn guide-btn-cp" id="btnBtScan">Scan Nearby</button>
+              <button class="guide-btn" id="btnBtToggle">Turn BT Off</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- ======================================================= -->
+        <!-- IRAQTV QUALITY CHOOSER SHEET (SD vs HD)                 -->
+        <!-- ======================================================= -->
+        <div class="modal-backdrop hidden" id="tvOverlay">
+          <div class="picker-sheet" role="dialog" aria-label="IraqTV Quality">
+            <div class="sheet-header">
+              <div>
+                <h2>IraqTV</h2>
+                <p class="picker-sub">Choose stream quality before playing (parked use)</p>
+              </div>
+              <button class="pill-btn" id="btnCloseTv">DONE</button>
+            </div>
+            <div class="sheet-divider"></div>
+            <div class="tv-quality-grid">
+              <button class="tv-qual-card active" id="btnTvSd">
+                <strong class="val-aa">SD · 480p</strong>
+                <span>~500 MB/hr · Hotspot Friendly</span>
+              </button>
+              <button class="tv-qual-card" id="btnTvHd">
+                <strong class="val-cp">HD · 1080p</strong>
+                <span>~2.0 GB/hr · Full Clarity</span>
+              </button>
+            </div>
+            <div class="guide-actions">
+              <button class="guide-btn" id="btnTvCloseCancel">Cancel</button>
+              <button class="guide-btn guide-btn-aa" id="btnTvPlay">PLAY (SD)</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- ======================================================= -->
+        <!-- ATHAN SCHEDULE & IRAQI CITY MODAL OVERLAY               -->
+        <!-- ======================================================= -->
+        <div class="modal-backdrop hidden" id="athanOverlay">
+          <div class="athan-sheet" role="dialog" aria-label="Iraqi Sunni Endowment Prayer Times">
+            <div class="sheet-header">
+              <div>
+                <h2 id="athanSheetTitle">Baghdad · بغداد</h2>
+                <p class="athan-sheet-sub" id="athanSheetSource">الوقف السني العراقي (Fajr 18° · Isha 17°)</p>
+              </div>
+              <button class="pill-btn" id="btnCloseAthan">DONE</button>
+            </div>
+            <div class="sheet-divider"></div>
+            <div class="athan-list" id="athanListContainer"></div>
+            <div class="guide-actions">
+              <button class="guide-btn guide-btn-amber" id="btnAthanChangeCity">Change City</button>
+              <button class="guide-btn guide-btn-cp" id="btnAthanRefresh">Sync Online</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- ======================================================= -->
+        <!-- (!) HOW TO LINK GUIDE MODAL OVERLAY                     -->
+        <!-- ======================================================= -->
+        <div class="modal-backdrop hidden" id="guideOverlay">
+          <div class="guide-sheet" role="dialog" aria-label="How to Link">
+            <div class="sheet-header">
+              <h2 id="guideTitle">How to Link Android Auto</h2>
+              <button class="pill-btn" id="btnCloseGuide">DONE</button>
+            </div>
+            <div class="sheet-divider"></div>
+            <div class="guide-body" id="guideBody"></div>
+            <div class="guide-actions">
+              <button class="guide-btn guide-btn-cp" id="btnGuidePrimary">Bluetooth Settings</button>
+              <button class="guide-btn guide-btn-aa" id="btnGuideSecondary">Use Headunit Server</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- ======================================================= -->
+        <!-- PAIRED BLUETOOTH PHONE PICKER OVERLAY (WIRELESS AA)     -->
+        <!-- ======================================================= -->
+        <div class="modal-backdrop hidden" id="pickerOverlay">
+          <div class="picker-sheet" role="dialog" aria-label="Select Wireless Phone">
+            <div class="sheet-header">
+              <h2>Select Wireless Phone</h2>
+              <button class="pill-btn" id="btnClosePicker">CANCEL</button>
+            </div>
+            <p class="picker-sub">Tap a Bluetooth-paired Android phone to wake Wireless Android Auto:</p>
+            <div class="sheet-divider"></div>
+            <div class="picker-list" id="pickerDeviceList"></div>
+            <div class="guide-actions">
+              <button class="guide-btn" id="btnPickerGuide">How to Link (!)</button>
+              <button class="guide-btn guide-btn-aa" id="btnPickerUseServer">Try Headunit Server</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- ======================================================= -->
+        <!-- UNIFIED SETTINGS MODAL (ALL TOP CONTROLS LIVE HERE)     -->
+        <!-- ======================================================= -->
+        <div class="modal-backdrop hidden" id="settingsOverlay">
+          <div class="settings-sheet" role="dialog" aria-label="Settings">
+            <div class="sheet-header">
+              <h2>Settings</h2>
+              <div class="sheet-header-right">
+                <button class="hw-chip" id="chipUsb" title="Click to simulate USB device">USB</button>
+                <button class="hw-chip active-wifi" id="chipWifi" title="Toggle Wi-Fi">WI-FI</button>
+                <button class="hw-chip active-bt" id="chipBt" title="Toggle Bluetooth">BT</button>
+                <button class="pill-btn" id="btnCloseSettings">DONE</button>
+              </div>
+            </div>
+            <div class="sheet-divider"></div>
+            <div class="settings-scroll">
+              <button class="setting-row" id="rowClockFormat">
+                <span>Clock Format</span>
+                <strong class="val-cp" id="valClockFormat">24-Hour</strong>
+              </button>
+              <button class="setting-row" id="rowDimmer">
+                <span>Night Clock Dimmer</span>
+                <strong class="val-muted" id="valDimmer">Off</strong>
+              </button>
+              <button class="setting-row" id="rowAthanCity">
+                <span>Athan City (الوقف السني)</span>
+                <strong class="val-amber" id="valAthanCity">Baghdad · بغداد</strong>
+              </button>
+              <button class="setting-row" id="rowAthanOffset">
+                <span>Athan Fine-Tune Offset</span>
+                <strong class="val-amber" id="valAthanOffset">0 min</strong>
+              </button>
+              <button class="setting-row" id="rowAthanChime">
+                <span>Athan Chime Alert</span>
+                <strong class="val-amber" id="valAthanChime">On</strong>
+              </button>
+              <button class="setting-row" id="rowWirelessMode">
+                <span>Wireless Android Auto</span>
+                <strong class="val-aa" id="valWirelessMode">Native Wi-Fi</strong>
+              </button>
+              <button class="setting-row" id="rowUsbAuto">
+                <span>Auto-Connect on USB Plug-In</span>
+                <strong class="val-aa" id="valUsbAuto">Enabled</strong>
+              </button>
+              <button class="setting-row" id="rowVideoCodec">
+                <span>Hardware Video Codec</span>
+                <strong class="val-muted" id="valVideoCodec">H.264 (Fastest)</strong>
+              </button>
+
+              <!-- Default OS & Log Out OS buttons moved cleanly into Settings -->
+              <div class="settings-os-actions">
+                <button class="os-btn os-btn-default" id="btnSetDefaultOs">SET DEFAULT OS</button>
+                <button class="os-btn os-btn-logout" id="btnLogoutOs">LOG OUT OS</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ======================================================= -->
+        <!-- STOCK CAR ANDROID OS SCREEN (AFTER LOG OUT OS)          -->
+        <!-- ======================================================= -->
+        <div class="stock-os-view hidden" id="stockOsView">
+          <div class="stock-os-header">
+            <span class="stock-os-badge">ORIGINAL CAR ANDROID OS</span>
+            <span class="stock-os-clock" id="stockOsClock">15:37</span>
+          </div>
+          <div class="stock-os-grid">
+            <button class="stock-app-tile stock-tile-hl" id="relaunchHeadunitBtn">
+              <div class="stock-tile-icon hl-icon">HU</div>
+              <span>HU OS</span>
+              <small>Tap to launch</small>
+            </button>
+            <div class="stock-app-tile">
+              <div class="stock-tile-icon">📻</div>
+              <span>FM Radio</span>
+              <small>Stock OS</small>
+            </div>
+            <div class="stock-app-tile">
+              <div class="stock-tile-icon">📞</div>
+              <span>Car BT Phone</span>
+              <small>Stock OS</small>
+            </div>
+            <div class="stock-app-tile">
+              <div class="stock-tile-icon">⚙</div>
+              <span>Car Settings</span>
+              <small>Stock OS</small>
+            </div>
+          </div>
+          <p class="stock-os-hint">Logged out of HU OS and restored your original car Android OS. Tap <b>HU OS</b> to open it again.</p>
+        </div>
+
+        <!-- Night Dimmer Scrim -->
+        <div class="dimmer-scrim hidden" id="dimmerScrim"></div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Architecture Comparison Modal -->
+  <div class="modal-backdrop hidden" id="specsModal">
+    <div class="specs-sheet" role="dialog" aria-label="Headunit Lite Architecture">
+      <div class="sheet-header">
+        <h2>HU OS — Optimized Architecture</h2>
+        <button class="pill-btn" id="closeSpecsBtn">CLOSE</button>
+      </div>
+      <div class="sheet-divider"></div>
+      <div class="specs-grid">
+        <div class="spec-item">
+          <span class="spec-kicker">NATIVE LIBS</span>
+          <strong>7.8 MB → 173 KB</strong>
+          <p>Dropped bundled FFmpeg software codecs &amp; x86 ABIs. Pure hardware MediaCodec decoding + high-refresh-rate window mode.</p>
+        </div>
+        <div class="spec-item">
+          <span class="spec-kicker">ZERO-JANK UI</span>
+          <strong>GPU-Composited · 0 Idle IPC</strong>
+          <p>Minute-boundary clock sleep, hardware-layer colon animator, event-driven Wi-Fi/BT cache, and diff-guarded renders.</p>
+        </div>
+        <div class="spec-item">
+          <span class="spec-kicker">IRAQI ATHAN ENGINE</span>
+          <strong>الوقف السني · Online + Offline</strong>
+          <p>Monthly AlAdhan cache (method 3, 18°/17°) + built-in astronomical fallback for 18 Iraqi cities with ±min offset calibration.</p>
+        </div>
+        <div class="spec-item">
+          <span class="spec-kicker">CLEAN CAR OS</span>
+          <strong>AA + CarPlay + Launcher</strong>
+          <p>Distraction-free single Settings button housing Default OS, Log Out OS, Athan, Dimmer, and wireless controls.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="./app.js"></script>
+</body>
+</html>
